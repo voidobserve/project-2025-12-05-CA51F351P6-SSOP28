@@ -1,0 +1,45 @@
+[info] Log at : 2025/12/3|14:40:29|GMT+0800
+
+[info] Log at : 2025/12/3|14:46:26|GMT+0800
+
+[SyntaxError: Expected ',' or ']' after array element in JSON at position 334 (line 9 column 41)
+	at JSON.parse (<anonymous>)
+	at y.updateCppProperties (c:\Users\PC\.vscode\extensions\cl.keil-assistant-1.7.0\dist\extension.js:1:10849)
+	at y.<anonymous> (c:\Users\PC\.vscode\extensions\cl.keil-assistant-1.7.0\dist\extension.js:1:12579)
+	at Generator.next (<anonymous>)
+	at c:\Users\PC\.vscode\extensions\cl.keil-assistant-1.7.0\dist\extension.js:1:4480
+	at new Promise (<anonymous>)
+	at r (c:\Users\PC\.vscode\extensions\cl.keil-assistant-1.7.0\dist\extension.js:1:4225)
+	at y.load (c:\Users\PC\.vscode\extensions\cl.keil-assistant-1.7.0\dist\extension.js:1:11310)
+	at w.<anonymous> (c:\Users\PC\.vscode\extensions\cl.keil-assistant-1.7.0\dist\extension.js:1:8737)
+	at Generator.next (<anonymous>)
+	at a (c:\Users\PC\.vscode\extensions\cl.keil-assistant-1.7.0\dist\extension.js:1:4282)
+	at process.processTicksAndRejections (node:internal/process/task_queues:105:5)]
+[SyntaxError: Expected ',' or ']' after array element in JSON at position 334 (line 9 column 41)
+	at JSON.parse (<anonymous>)
+	at y.updateCppProperties (c:\Users\PC\.vscode\extensions\cl.keil-assistant-1.7.0\dist\extension.js:1:10849)
+	at y.<anonymous> (c:\Users\PC\.vscode\extensions\cl.keil-assistant-1.7.0\dist\extension.js:1:12579)
+	at Generator.next (<anonymous>)
+	at c:\Users\PC\.vscode\extensions\cl.keil-assistant-1.7.0\dist\extension.js:1:4480
+	at new Promise (<anonymous>)
+	at r (c:\Users\PC\.vscode\extensions\cl.keil-assistant-1.7.0\dist\extension.js:1:4225)
+	at y.load (c:\Users\PC\.vscode\extensions\cl.keil-assistant-1.7.0\dist\extension.js:1:11310)
+	at w.<anonymous> (c:\Users\PC\.vscode\extensions\cl.keil-assistant-1.7.0\dist\extension.js:1:8737)
+	at Generator.next (<anonymous>)
+	at a (c:\Users\PC\.vscode\extensions\cl.keil-assistant-1.7.0\dist\extension.js:1:4282)
+	at processTicksAndRejections (node:internal/process/task_queues:105:5)
+	at runNextTicks (node:internal/process/task_queues:69:3)
+	at process.processTimers (node:internal/timers:520:9)]
+[SyntaxError: Expected ',' or ']' after array element in JSON at position 420 (line 10 column 41)
+	at JSON.parse (<anonymous>)
+	at y.updateCppProperties (c:\Users\PC\.vscode\extensions\cl.keil-assistant-1.7.0\dist\extension.js:1:10849)
+	at y.<anonymous> (c:\Users\PC\.vscode\extensions\cl.keil-assistant-1.7.0\dist\extension.js:1:12579)
+	at Generator.next (<anonymous>)
+	at c:\Users\PC\.vscode\extensions\cl.keil-assistant-1.7.0\dist\extension.js:1:4480
+	at new Promise (<anonymous>)
+	at r (c:\Users\PC\.vscode\extensions\cl.keil-assistant-1.7.0\dist\extension.js:1:4225)
+	at y.load (c:\Users\PC\.vscode\extensions\cl.keil-assistant-1.7.0\dist\extension.js:1:11310)
+	at w.<anonymous> (c:\Users\PC\.vscode\extensions\cl.keil-assistant-1.7.0\dist\extension.js:1:8737)
+	at Generator.next (<anonymous>)
+	at a (c:\Users\PC\.vscode\extensions\cl.keil-assistant-1.7.0\dist\extension.js:1:4282)
+	at process.processTicksAndRejections (node:internal/process/task_queues:105:5)]

@@ -1,0 +1,1 @@
+"source\main.c" LARGE OMF2 OPTIMIZE (9,SIZE) BROWSE ORDER INCDIR(.\user_config;.\include;.\lib;.\user_code) DEBUG PRINT(.\lst\main.lst) OBJECT(.\output\main.obj)

@@ -1,0 +1,41 @@
+{
+    "configurations": [
+        {
+            "name": "CA51F",
+            "includePath": [
+                "d:\\A_WorkSt\\Aworkst\\Z--众邦\\使用CA51S3XX接收3260发送过来的数据\\user_config",
+                "d:\\A_WorkSt\\Aworkst\\Z--众邦\\使用CA51S3XX接收3260发送过来的数据\\include",
+                "d:\\A_WorkSt\\Aworkst\\Z--众邦\\使用CA51S3XX接收3260发送过来的数据\\lib",
+                "C:\\Keil_v5\\C51\\INC",
+                "d:\\A_WorkSt\\Aworkst\\Z--众邦\\使用CA51S3XX接收3260发送过来的数据\\source",
+                "${workspaceFolder}/**" // 搜索工程目录下的所有头文件
+            ],
+            "defines": [
+                "__C51__",
+                "__VSCODE_C51__",
+                "reentrant=",
+                "compact=",
+                "small=",
+                "large=",
+                "data=",
+                "idata=",
+                "pdata=",
+                "bdata=",
+                "xdata=",
+                "code=",
+                "bit=char",
+                "sbit=char",
+                "sfr=char",
+                "sfr16=int",
+                "sfr32=int",
+                "interrupt=",
+                "using=",
+                "_at_=",
+                "_priority_=",
+                "_task_="
+            ],
+            "intelliSenseMode": "${default}"
+        }
+    ],
+    "version": 4
+}

@@ -1,0 +1,1 @@
+"user_code\uart_process_data_packets.c" LARGE OMF2 OPTIMIZE (9,SIZE) BROWSE ORDER INCDIR(.\user_config;.\include;.\lib;.\user_code) DEBUG PRINT(.\lst\uart_process_data_packets.lst) OBJECT(.\output\uart_process_data_packets.obj)

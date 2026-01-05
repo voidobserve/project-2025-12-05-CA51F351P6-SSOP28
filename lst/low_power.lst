@@ -1,0 +1,83 @@
+C51 COMPILER V9.60.7.0   LOW_POWER                                                         12/06/2025 08:56:53 PAGE 1   
+
+
+C51 COMPILER V9.60.7.0, COMPILATION OF MODULE LOW_POWER
+OBJECT MODULE PLACED IN .\output\low_power.obj
+COMPILER INVOKED BY: C:\Keil_v5\C51\BIN\C51.EXE driver_on_chip\low_power.c LARGE OMF2 OPTIMIZE(9,SIZE) BROWSE ORDER INCD
+                    -IR(.\user_config;.\include;.\lib;.\user_code) DEBUG PRINT(.\lst\low_power.lst) OBJECT(.\output\low_power.obj)
+
+line level    source
+
+   1          #include "low_power.h"
+   2          
+   3          /**
+   4           * @brief 进入低功耗
+   5           * 
+   6           */
+   7          void low_power_enter(void)
+   8          {
+   9   1          bit IE_EA;
+  10   1              /*
+  11   1              备注：进入STOP模式前应关闭相应的外设电路，如未使用到的IO尽量不要为悬浮状
+             -态(可设置为高阻态+上拉)，如下：
+  12   1              */
+  13   1      #if 1
+  14   1              GPIO_Init(P00F,HIGH_Z|PU_EN);
+  15   1              GPIO_Init(P01F,HIGH_Z|PU_EN);
+  16   1              GPIO_Init(P02F,HIGH_Z|PU_EN);
+  17   1              GPIO_Init(P03F,HIGH_Z|PU_EN);
+  18   1              GPIO_Init(P04F,HIGH_Z|PU_EN);
+  19   1              GPIO_Init(P05F,HIGH_Z|PU_EN);
+  20   1              GPIO_Init(P06F,HIGH_Z|PU_EN);
+  21   1              GPIO_Init(P07F,HIGH_Z|PU_EN);
+  22   1      
+  23   1      //      GPIO_Init(P10F,HIGH_Z|PU_EN);
+  24   1              GPIO_Init(P11F,HIGH_Z|PU_EN);
+  25   1              GPIO_Init(P12F,HIGH_Z|PU_EN);
+  26   1              GPIO_Init(P13F,HIGH_Z|PU_EN);
+  27   1              GPIO_Init(P14F,HIGH_Z|PU_EN);
+  28   1              GPIO_Init(P15F,HIGH_Z|PU_EN);
+  29   1              GPIO_Init(P16F,HIGH_Z|PU_EN);
+  30   1              GPIO_Init(P17F,HIGH_Z|PU_EN);
+  31   1      
+  32   1              GPIO_Init(P20F,HIGH_Z|PU_EN);
+  33   1              GPIO_Init(P21F,HIGH_Z|PU_EN);
+  34   1      
+  35   1              GPIO_Init(P30F,HIGH_Z|PU_EN);
+  36   1              GPIO_Init(P31F,HIGH_Z|PU_EN);
+  37   1              GPIO_Init(P32F,HIGH_Z|PU_EN);
+  38   1              GPIO_Init(P33F,HIGH_Z|PU_EN);
+  39   1              GPIO_Init(P34F,HIGH_Z|PU_EN);
+  40   1              GPIO_Init(P35F,HIGH_Z|PU_EN);
+  41   1              GPIO_Init(P36F,HIGH_Z|PU_EN);
+  42   1              GPIO_Init(P37F,HIGH_Z|PU_EN);
+  43   1      #endif
+  44   1      
+  45   1      #if (SYSCLK_SRC == PLL) 
+                      Sys_Clk_Set_IRCH();             //如果系统时钟为PLL，在进入STOP之前要把系统时钟切换回IRCH
+                      PLLCON = 0;                             //关闭PLL
+              #endif
+  49   1              I2CCON = 0;                             //关闭I2C，否则无法关闭主时钟
+  50   1              CKCON = 0;                              //所有时钟关闭
+  51   1              PWCON &= ~0x08;                 //设置LDO进入低功率模式        
+  52   1              MECON |= (1<<6);                //设置FLASH进入深度睡眠状态
+  53   1              while(STPSTH|STPSTL);   //如果有中断未响应,等待中断被响应
+C51 COMPILER V9.60.7.0   LOW_POWER                                                         12/06/2025 08:56:53 PAGE 2   
+
+  54   1              IE_EA = EA;                     //保存全局中断使能位状态
+  55   1              EA = 0;
+  56   1              PCON = (PCON&0x84) | 0x02;//进入STOP模式
+  57   1              _nop_();
+*** WARNING C206 IN LINE 57 OF driver_on_chip\low_power.c: '_nop_': missing function-prototype
+*** ERROR C264 IN LINE 57 OF driver_on_chip\low_power.c: intrinsic '_nop_': declaration/activation error
+  58   1              _nop_();
+  59   1              _nop_();
+  60   1              EA = IE_EA;                     //恢复原全局中断开关状态     
+  61   1              PWCON |= 0x08;                  //退出STOP模式后，把LDO设回高功率模式
+  62   1              
+  63   1      #if (SYSCLK_SRC == PLL)
+                      Sys_Clk_Set_PLL(PLL_Multiple);  //系统时钟切换回PLL
+              #endif
+  66   1      }
+
+C51 COMPILATION COMPLETE.  1 WARNING(S),  1 ERROR(S)

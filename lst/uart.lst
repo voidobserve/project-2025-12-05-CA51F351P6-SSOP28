@@ -1,0 +1,226 @@
+C51 COMPILER V9.60.7.0   UART                                                              12/06/2025 08:56:53 PAGE 1   
+
+
+C51 COMPILER V9.60.7.0, COMPILATION OF MODULE UART
+OBJECT MODULE PLACED IN .\output\uart.obj
+COMPILER INVOKED BY: C:\Keil_v5\C51\BIN\C51.EXE driver_on_chip\uart.c LARGE OMF2 OPTIMIZE(9,SIZE) BROWSE ORDER INCDIR(.\
+                    -user_config;.\include;.\lib;.\user_code) DEBUG PRINT(.\lst\uart.lst) OBJECT(.\output\uart.obj)
+
+line level    source
+
+   1          // encoding UTF-8
+   2          
+   3          #include "include/ca51f_config.h"
+   4          #include "include/ca51f3sfr.h"
+   5          #include "include/ca51f3xsfr.h"
+   6          #include "include/gpiodef_f3.h"
+   7          
+   8          #include "include/uart.h"
+   9          #include <intrins.h>
+  10          #include <string.h>
+  11          #include <stdarg.h>
+  12          #include <stdlib.h>
+  13          #include <stdio.h>
+  14          #include <absacc.h>
+  15          
+  16          #include "user_config.h"
+  17          /*********************************************************************************************************
+             -************/
+  18          /*********************************************************************************************************
+             -************/
+  19          
+  20          volatile T_Buf_Info xdata uart1_send;
+  21          volatile T_Buf_Info xdata uart1_rev;
+  22          volatile unsigned char xdata uart1_tx_buf[UART1_TX_BUF_SIZE];
+  23          volatile unsigned char xdata uart1_rx_buf[UART1_RX_BUF_SIZE];
+  24          volatile bit uart1_tx_flag;
+  25          
+  26          volatile uart1_rx_buffer_t uart1_rx_buffer;
+  27          
+  28          // 重写putchar()函数
+  29          extern void Uart1_PutChar(unsigned char senddata); // 函数声明
+  30          char putchar(char c)
+  31          {
+  32   1              Uart1_PutChar(c);
+  33   1              return c;
+  34   1      }
+  35          
+  36          void Uart1_Initial(unsigned long int baudrate)
+  37          {
+  38   1              unsigned int value_temp;
+  39   1      
+  40   1              uart1_send.head = 0;
+  41   1              uart1_send.tail = 0;
+  42   1              uart1_rev.head = 0;
+  43   1              uart1_rev.tail = 0;
+  44   1              uart1_tx_flag = 0;
+  45   1      
+  46   1              value_temp = 0x400 - FOSC / (baudrate * 32);
+  47   1      
+  48   1              P12F = P12_UART1_RX_SETTING;
+  49   1              P11F = P11_UART1_TX_SETTING;
+  50   1      
+  51   1              // UART 1 波特率配置寄存器：
+  52   1              S1RELH = (unsigned char)(value_temp >> 8);
+C51 COMPILER V9.60.7.0   UART                                                              12/06/2025 08:56:53 PAGE 2   
+
+  53   1              S1RELL = (unsigned char)(value_temp);
+  54   1      
+  55   1              S1CON = 0xD0;
+  56   1              ES1 = 1;
+  57   1      }
+  58          
+  59          void Uart1_PutChar(unsigned char bdat)
+  60          {
+  61   1              unsigned char free_space;
+  62   1              unsigned char tail_tmp;
+  63   1              while (1)
+  64   1              {
+  65   2                      tail_tmp = uart1_send.tail;
+  66   2                      if (uart1_send.head < tail_tmp)
+  67   2                      {
+  68   3                              free_space = tail_tmp - uart1_send.head;
+  69   3                      }
+  70   2                      else
+  71   2                      {
+  72   3                              free_space = UART1_TX_BUF_SIZE + tail_tmp - uart1_send.head;
+  73   3                      }
+  74   2      
+  75   2                      if (free_space > 1)
+  76   2                      {
+  77   3                              ES1 = 0; // 关闭串口中断
+  78   3                              uart1_send.head++;
+  79   3                              uart1_send.head %= UART1_TX_BUF_SIZE;
+  80   3                              uart1_tx_buf[uart1_send.head] = bdat;
+  81   3                              if (!uart1_tx_flag)
+  82   3                              {
+  83   4                                      ES1 = 1; // 打开串口中断
+  84   4                                      uart1_send.tail++;
+  85   4                                      uart1_send.tail %= UART1_TX_BUF_SIZE;
+  86   4                                      S1BUF = uart1_tx_buf[uart1_send.tail];
+  87   4                                      uart1_tx_flag = 1;
+  88   4                              }
+  89   3                              else
+  90   3                              {
+  91   4                                      ES1 = 1; // 打开串口中断
+  92   4                              }
+  93   3                              break;
+  94   3                      }
+  95   2              }
+  96   1      }
+  97          
+  98          u8 uart1_rxbuffer_get_count(void)
+  99          {
+ 100   1              return uart1_rx_buffer.count;
+ 101   1      }
+ 102          
+ 103          u8 uart1_rxbuffer_get(void)
+ 104          {
+ 105   1              u8 rxbyte;
+ 106   1      
+ 107   1              if (0 == uart1_rx_buffer.count)
+ 108   1              {
+ 109   2                      // 缓冲区空
+ 110   2                      return 0;
+ 111   2              }
+ 112   1      
+ 113   1              // 先偏移索引，再取出数据
+ 114   1              uart1_rx_buffer.tail = (uart1_rx_buffer.tail + 1) % UART1_RX_BUF_SIZE;
+C51 COMPILER V9.60.7.0   UART                                                              12/06/2025 08:56:53 PAGE 3   
+
+ 115   1              rxbyte = uart1_rx_buffer.buffer[uart1_rx_buffer.tail];
+ 116   1              
+ 117   1              uart1_rx_buffer.count--;
+ 118   1      
+ 119   1              return rxbyte;
+ 120   1      }
+ 121          
+ 122          void uart1_rxbuffer_put(u8 byte)
+ 123          {
+ 124   1              // 目前的逻辑：缓冲区满，覆盖旧的数据
+ 125   1      
+ 126   1              // 先偏移索引，再存放数据
+ 127   1              uart1_rx_buffer.head = (uart1_rx_buffer.head + 1) % UART1_RX_BUF_SIZE;
+ 128   1              uart1_rx_buffer.buffer[uart1_rx_buffer.head] = byte;
+ 129   1              
+ 130   1              uart1_rx_buffer.count++;
+ 131   1      
+ 132   1              if (uart1_rx_buffer.count > UART1_RX_BUF_SIZE)
+ 133   1              {
+ 134   2                      uart1_rx_buffer.count = UART1_RX_BUF_SIZE;
+ 135   2              }
+ 136   1      }
+ 137          
+ 138          /*
+ 139                  这里的串口中断，数据从环形缓冲区的头部插入，从尾部取出
+ 140          */
+ 141          void UART1_ISR(void) interrupt 6
+ 142          {
+ 143   1              if (S1CON & 0x01) // 接收中断
+ 144   1              { 
+ 145   2                      S1CON = (S1CON & 0xFC) | 0x01; // 必须要写成这种形式，写出其他形式，可能会出错
+ 146   2                      // S1CON |= (0x01 << 0); // 写1 清除 接收中断标志（可能会有问题）
+ 147   2      
+ 148   2                      // uart1_rev.head++;
+ 149   2                      // uart1_rev.head %= UART1_RX_BUF_SIZE;
+ 150   2                      // uart1_rx_buf[uart1_rev.head] = S1BUF;
+ 151   2      
+ 152   2                      uart1_rxbuffer_put(S1BUF);
+ 153   2              }
+ 154   1      
+ 155   1              if (S1CON & (0x01 << 1)) // 发送中断
+ 156   1              {
+ 157   2                      S1CON = (S1CON & 0xFC) | 0x02; // 写1 清除 发送中断标志  // 必须要写成这种形式，写�
+             -�其他形式，可能会出错
+ 158   2                      // S1CON |= (0x01 << 1); // 写1 清除 发送中断标志（可能会有问题）
+ 159   2      
+ 160   2                      if (uart1_send.head != uart1_send.tail)
+ 161   2                      {
+ 162   3                              uart1_send.tail++;
+ 163   3                              uart1_send.tail %= UART1_TX_BUF_SIZE;
+ 164   3                              S1BUF = uart1_tx_buf[uart1_send.tail];
+ 165   3                      }
+ 166   2                      else
+ 167   2                      {
+ 168   3                              uart1_tx_flag = 0;
+ 169   3                      }
+ 170   2              }
+ 171   1      }
+ 172          
+ 173          void UartPutStr(char *str)
+ 174          {
+ 175   1              while (*str)
+C51 COMPILER V9.60.7.0   UART                                                              12/06/2025 08:56:53 PAGE 4   
+
+ 176   1              {
+ 177   2                      Uart1_PutChar(*str++);
+ 178   2              }
+ 179   1      }
+ 180          
+ 181          // void uart_printf(char *fmt, ...)
+ 182          // {
+ 183          //      va_list ap;
+ 184          //      char xdata string[256];
+ 185          //      va_start(ap, fmt);
+ 186          //      vsprintf(string, fmt, ap);
+ 187          //      UartPutStr(string);
+ 188          //      va_end(ap);
+ 189          // }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    415    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =    227       8
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =   ----    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =      1    ----
+   EDATA SIZE       =   ----    ----
+   HDATA SIZE       =   ----    ----
+   XDATA CONST SIZE =   ----    ----
+   FAR CONST SIZE   =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

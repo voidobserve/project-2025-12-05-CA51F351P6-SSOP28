@@ -1,0 +1,108 @@
+C51 COMPILER V9.60.7.0   MAIN                                                              12/06/2025 08:56:53 PAGE 1   
+
+
+C51 COMPILER V9.60.7.0, COMPILATION OF MODULE MAIN
+OBJECT MODULE PLACED IN .\output\main.obj
+COMPILER INVOKED BY: C:\Keil_v5\C51\BIN\C51.EXE source\main.c LARGE OMF2 OPTIMIZE(9,SIZE) BROWSE ORDER INCDIR(.\user_con
+                    -fig;.\include;.\lib;.\user_code) DEBUG PRINT(.\lst\main.lst) OBJECT(.\output\main.obj)
+
+line level    source
+
+   1          // encoding UTF-8
+   2          #ifndef _MAIN_C_
+   3          #define _MAIN_C_
+   4          /*********************************************************************************************************
+             -************/
+   5          #include "include/ca51f_config.h"
+   6          #include "include/ca51f3sfr.h"
+   7          #include "include/ca51f3xsfr.h"
+   8          #include "include/gpiodef_f3.h"
+   9          #include "include/system_clock.h"
+  10          
+  11          #include "include/uart.h"
+  12          #include "include/delay.h"
+  13          #include <intrins.h>
+  14          
+  15          #include <stdio.h>
+  16          #include <string.h>
+  17          
+  18          #include "user_config.h"
+  19          
+  20          /*********************************************************************************************************
+             -************/
+  21          void main(void)
+  22          {
+  23   1              
+  24   1      #if (SYSCLK_SRC == PLL)
+                      Sys_Clk_Set_PLL(PLL_Multiple); // 设置系统时钟为PLL，PLL_Multiple为倍频倍数
+              #endif
+  27   1      
+  28   1              Uart1_Initial(115200); // 初始化UART1
+  29   1      
+  30   1              uart1_rx_buffer.head = 0;
+  31   1              uart1_rx_buffer.tail = 0;
+  32   1              uart1_rx_buffer.count = 0;
+  33   1              memset(uart1_rx_buffer.buffer, 0, UART1_RX_BUF_SIZE);
+  34   1      
+  35   1              EA = 1; // 开全局中断
+  36   1      
+  37   1              // uart_printf("Uart1 Demo Code\n");
+  38   1              printf("Uart1 Demo Code\n");
+  39   1      
+  40   1              while (1)
+  41   1              {
+  42   2                      // printf("main circle\n");
+  43   2      
+  44   2                      /*
+  45   2                              数组uart1_rx_buf为UART1接收buffer, uart1_rev.head和uart1_rev.tail为buffer的头尾指针，当�
+             -�尾指针不相等时，表示
+  46   2                              buffer有接收到数据。本例程实现把UART1 RX接收到的数据通过UART1 TX发送出去。
+  47   2                      */
+  48   2                      // if (uart1_rev.tail != uart1_rev.head) // 表示有数据待取
+  49   2                      // {
+  50   2                      // unsigned char data_temp;
+  51   2                      //      uart1_rev.tail++;
+C51 COMPILER V9.60.7.0   MAIN                                                              12/06/2025 08:56:53 PAGE 2   
+
+  52   2                      //      uart1_rev.tail %= UART1_RX_BUF_SIZE;
+  53   2                      //      data_temp = uart1_rx_buf[uart1_rev.tail]; // 从uart1_rx_buf取出数据
+  54   2      
+  55   2                      //      Uart1_PutChar(data_temp); // 把接收到的数据发送出去
+  56   2                      // }
+  57   2      
+  58   2                      // uart_printf("main circle\n");
+  59   2                      
+  60   2      
+  61   2                      // if (uart1_rx_buffer.count != 0)
+  62   2                      // { 
+  63   2                      //      u8 byte = uart1_rxbuffer_get(); 
+  64   2                      //      // S1BUF = byte;
+  65   2                      //      Uart1_PutChar(byte);
+  66   2      
+  67   2      
+  68   2                      // }
+  69   2      
+  70   2                      uart_process_data_packets();
+  71   2      
+  72   2                      // delay_ms(500);
+  73   2              }
+  74   1      }
+  75          #endif
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =     49    ----
+   CONSTANT SIZE    =     17    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =   ----    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+   EDATA SIZE       =   ----    ----
+   HDATA SIZE       =   ----    ----
+   XDATA CONST SIZE =   ----    ----
+   FAR CONST SIZE   =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

@@ -1,0 +1,268 @@
+C51 COMPILER V9.60.7.0   UART_PROCESS_DATA_PACKETS                                         12/06/2025 08:56:53 PAGE 1   
+
+
+C51 COMPILER V9.60.7.0, COMPILATION OF MODULE UART_PROCESS_DATA_PACKETS
+OBJECT MODULE PLACED IN .\output\uart_process_data_packets.obj
+COMPILER INVOKED BY: C:\Keil_v5\C51\BIN\C51.EXE user_code\uart_process_data_packets.c LARGE OMF2 OPTIMIZE(9,SIZE) BROWSE
+                    - ORDER INCDIR(.\user_config;.\include;.\lib;.\user_code) DEBUG PRINT(.\lst\uart_process_data_packets.lst) OBJECT(.\outpu
+                    -t\uart_process_data_packets.obj)
+
+line level    source
+
+   1          #include "uart_process_data_packets.h"
+   2          #include "uart.h"
+   3          
+   4          volatile u8 buff[20];
+   5          
+   6          static volatile u8 cur_recv_cmd_status = CUR_RECV_CMD_STATUS_NONE;
+   7          static volatile u8 cur_recv_cmd_index = 0;
+   8          static volatile u8 dest_recv_cmd_len = 0; // 记录当前要接收的数据指令长度
+   9          
+  10          // volatile
+  11          
+  12          // 定义存放 仪表数据 的变量
+  13          volatile instrument_info_t instrument_info;
+  14          
+  15          // 处理串口接收到的数据包
+  16          void uart_process_data_packets(void)
+  17          {
+  18   1          volatile u8 recv_data = 0;
+  19   1          volatile u8 i; // 循环计数值
+  20   1          volatile u8 check_sum;
+  21   1      
+  22   1          if (uart1_rxbuffer_get_count() == 0)
+  23   1          {
+  24   2              return;
+  25   2          }
+  26   1      
+  27   1          recv_data = uart1_rxbuffer_get();
+  28   1      
+  29   1          if (CUR_RECV_CMD_STATUS_NONE == cur_recv_cmd_status)
+  30   1          {
+  31   2              if (FORMAT_HEAD_FLAG == recv_data)
+  32   2              {
+  33   3                  // 如果收到的是格式头
+  34   3                  buff[0] = recv_data;
+  35   3      
+  36   3                  // 初始化接下来要使用的变量
+  37   3                  cur_recv_cmd_index = 1;
+  38   3      
+  39   3                  cur_recv_cmd_status = CUR_RECV_CMD_STATUS_FORMATHEAD;
+  40   3              }
+  41   2          }
+  42   1          else if (CUR_RECV_CMD_STATUS_FORMATHEAD == cur_recv_cmd_status)
+  43   1          {
+  44   2              buff[cur_recv_cmd_index++] = recv_data;
+  45   2              dest_recv_cmd_len = recv_data;
+  46   2              cur_recv_cmd_status = CUR_RECV_CMD_STATUS_LENGTH;
+  47   2          }
+  48   1          else if (CUR_RECV_CMD_STATUS_LENGTH == cur_recv_cmd_status)
+  49   1          {
+  50   2              buff[cur_recv_cmd_index++] = recv_data;
+  51   2      
+  52   2              if (cur_recv_cmd_index >= dest_recv_cmd_len)
+  53   2              {
+C51 COMPILER V9.60.7.0   UART_PROCESS_DATA_PACKETS                                         12/06/2025 08:56:53 PAGE 2   
+
+  54   3                  // 如果接收到的数据包已经接收完毕
+  55   3                  // cur_recv_cmd_status = CUR_RECV_CMD_STATUS_NONE;
+  56   3      
+  57   3                  // 处理数据包
+  58   3                  // printf("recv data packet\n");
+  59   3      
+  60   3                  // 计算校验和
+  61   3                  check_sum = 0;
+  62   3                  for (i = 0; i < dest_recv_cmd_len - 1; i++)
+  63   3                  {
+  64   4                      check_sum += buff[i];
+  65   4                  }
+  66   3      
+  67   3                  if (check_sum != buff[dest_recv_cmd_len - 1])
+  68   3                  {
+  69   4                      // 校验和错误
+  70   4                      printf("\r\n ===================================== \r\n");
+  71   4                      printf("check sum error\n");
+  72   4                      
+  73   4                      for (i = 0; i < dest_recv_cmd_len; i++)
+  74   4                      {
+  75   5                          printf("%bu ", buff[i]);
+  76   5                      }
+  77   4      
+  78   4                      printf("\r\n ===================================== \r\n");
+  79   4      
+  80   4                      cur_recv_cmd_status = CUR_RECV_CMD_STATUS_NONE; // 重新接收数据
+  81   4                  }
+  82   3                  else
+  83   3                  {
+  84   4                      // 校验和正确
+  85   4                      printf("check sum ok\n");
+  86   4      
+  87   4                      cur_recv_cmd_status = CUR_RECV_CMD_STATUS_END;
+  88   4                  }
+  89   3              }
+  90   2          }
+  91   1          else if (CUR_RECV_CMD_STATUS_END == cur_recv_cmd_status)
+  92   1          {
+  93   2              // 接收完数据
+  94   2      
+  95   2              switch (buff[2])
+  96   2              {
+  97   3              case SEND_GEAR:
+  98   3              {
+  99   4                  instrument_info.gear_status = buff[3];
+ 100   4      
+ 101   4                  printf("gear status: %bu\n", instrument_info.gear_status);  
+ 102   4              }
+ 103   3              break;
+ 104   3      
+ 105   3              case SEND_BATTERY:
+ 106   3              {
+ 107   4                  instrument_info.battery_percent = buff[3];
+ 108   4      
+ 109   4                  printf("battery percent: %bu\n", instrument_info.battery_percent);
+ 110   4              }
+ 111   3              break;
+ 112   3      
+ 113   3              case SEND_BRAKE:
+ 114   3              {
+ 115   4                  instrument_info.brake_status = buff[3];
+C51 COMPILER V9.60.7.0   UART_PROCESS_DATA_PACKETS                                         12/06/2025 08:56:53 PAGE 3   
+
+ 116   4      
+ 117   4                  printf("brake status: %bu\n", instrument_info.brake_status);
+ 118   4              }
+ 119   3              break;
+ 120   3      
+ 121   3              case SEND_LEFT_TURN:
+ 122   3              {
+ 123   4                  instrument_info.left_turn_status = buff[3];
+ 124   4      
+ 125   4                  printf("left turn status: %bu\n", instrument_info.left_turn_status);
+ 126   4              }
+ 127   3              break;
+ 128   3      
+ 129   3              case SEND_RIGHT_TURN:
+ 130   3              {
+ 131   4                  instrument_info.right_turn_status = buff[3];
+ 132   4      
+ 133   4                  printf("right turn status: %bu\n", instrument_info.right_turn_status);
+ 134   4              }
+ 135   3              break;
+ 136   3      
+ 137   3              case SEND_HIGH_BEAM:
+ 138   3              {
+ 139   4                  instrument_info.high_beam_status = buff[3];
+ 140   4      
+ 141   4                  printf("high beam status: %bu\n", instrument_info.high_beam_status);
+ 142   4              }
+ 143   3              break;
+ 144   3      
+ 145   3              case SEND_ENGINE_SPEED:
+ 146   3              {
+ 147   4                  instrument_info.engine_speed = ((u16)buff[3] << 8) | buff[4];
+ 148   4      
+ 149   4                  printf("engine speed: %u\n", instrument_info.engine_speed);
+ 150   4              }
+ 151   3              break;
+ 152   3      
+ 153   3              case SEND_SPEED:
+ 154   3              {
+ 155   4                  instrument_info.speed_with_km = buff[3];
+ 156   4      
+ 157   4                  printf("speed with km: %bu\n", instrument_info.speed_with_km);
+ 158   4              }
+ 159   3              break;
+ 160   3      
+ 161   3              case SEND_FUEL:
+ 162   3              {
+ 163   4                  instrument_info.oil_percent = buff[3];
+ 164   4      
+ 165   4                  printf("oil percent: %bu\n", instrument_info.oil_percent);
+ 166   4              }
+ 167   3              break;
+ 168   3      
+ 169   3              case SEND_WATER_TEMP:
+ 170   3              {
+ 171   4              }
+ 172   3              break;
+ 173   3      
+ 174   3              case SEND_TOTAL_MILEAGE_TENTH_OF_KM:
+ 175   3              {
+ 176   4      
+ 177   4      
+C51 COMPILER V9.60.7.0   UART_PROCESS_DATA_PACKETS                                         12/06/2025 08:56:53 PAGE 4   
+
+ 178   4              }
+ 179   3              break;
+ 180   3      
+ 181   3              case SEND_TOTAL_MILEAGE_TENTH_OF_MILE:
+ 182   3              {
+ 183   4              }
+ 184   3              break;
+ 185   3      
+ 186   3              case SEND_TIME:
+ 187   3              {
+ 188   4                  instrument_info.year = ((u16)buff[3] << 8) | buff[4];
+ 189   4                  instrument_info.month = buff[5];
+ 190   4                  instrument_info.day = buff[6];
+ 191   4                  instrument_info.hour = buff[7];
+ 192   4                  instrument_info.minute = buff[8];
+ 193   4                  instrument_info.second = buff[9];
+ 194   4              }
+ 195   3              break;
+ 196   3      
+ 197   3              case SEND_VOLTAGE_OF_BATTERY:
+ 198   3              {
+ 199   4                  instrument_info.battery_voltage = ((u16)buff[3] << 8) | buff[4];
+ 200   4      
+ 201   4                  printf("battery voltage: %u\n", instrument_info.battery_voltage);
+ 202   4              }
+ 203   3              break;
+ 204   3      
+ 205   3              case SEND_SUBTOTAL_MILEAGE_TENTH_OF_KM:
+ 206   3              {
+ 207   4              }
+ 208   3              break;
+ 209   3      
+ 210   3              case SEND_SUBTOTAL_MILEAGE_TENTH_OF_MILE:
+ 211   3              {
+ 212   4              }
+ 213   3              break;
+ 214   3      
+ 215   3              case SEND_SPEED_WITH_MILE:
+ 216   3              {
+ 217   4                  instrument_info.speed_with_mile = buff[3];
+ 218   4      
+ 219   4                  printf("speed with mile: %bu\n", instrument_info.speed_with_mile);
+ 220   4              }
+ 221   3              break;
+ 222   3      
+ 223   3              default:
+ 224   3              {
+ 225   4              }
+ 226   3              break;
+ 227   3              }
+ 228   2      
+ 229   2              cur_recv_cmd_status = CUR_RECV_CMD_STATUS_NONE; // 重新接收数据
+ 230   2          }
+ 231   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    633    ----
+   CONSTANT SIZE    =    308    ----
+   XDATA SIZE       =     59       3
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =   ----    ----
+C51 COMPILER V9.60.7.0   UART_PROCESS_DATA_PACKETS                                         12/06/2025 08:56:53 PAGE 5   
+
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+   EDATA SIZE       =   ----    ----
+   HDATA SIZE       =   ----    ----
+   XDATA CONST SIZE =   ----    ----
+   FAR CONST SIZE   =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)
